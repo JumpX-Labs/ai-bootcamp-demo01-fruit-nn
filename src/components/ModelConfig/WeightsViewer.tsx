@@ -3,6 +3,7 @@ import ReactECharts from 'echarts-for-react';
 import * as tf from '@tensorflow/tfjs';
 import { useTrainingStore } from '../../store/useTrainingStore';
 import type { LayerWeights } from '../../store/useTrainingStore';
+import { FeatureNames, FeatureLabels } from '../../core/fruitConfig';
 
 type ViewMode = 'trained' | 'initial' | 'delta';
 
@@ -121,9 +122,18 @@ export const WeightsViewer: React.FC = () => {
                       return `输入节点 ${params.value[1]} → 神经元 ${params.value[0]}<br/>值: <b>${params.value[2].toFixed(4)}</b>`;
                     }
                   },
-                  grid: { top: 30, bottom: 40, left: 60, right: 20 },
+                  grid: { top: 30, bottom: 40, left: idx === 0 ? 90 : 60, right: 20 },
                   xAxis: { type: 'category', name: '本层神经元 (Output)', nameLocation: 'middle', nameGap: 25 },
-                  yAxis: { type: 'category', name: '上一层输入 (Input)', nameLocation: 'middle', nameGap: 40, inverse: true },
+                  yAxis: {
+                    type: 'category',
+                    name: idx === 0 ? '' : '上一层输入 (Input)',
+                    nameLocation: 'middle',
+                    nameGap: 40,
+                    inverse: true,
+                    // Only the first weight matrix consumes the raw 10 input features directly;
+                    // deeper layers consume the previous layer's neuron outputs, which have no feature name.
+                    ...(idx === 0 ? { data: FeatureNames.map(f => FeatureLabels[f]) } : {})
+                  },
                   visualMap: {
                     min: -maxAbs,
                     max: maxAbs,

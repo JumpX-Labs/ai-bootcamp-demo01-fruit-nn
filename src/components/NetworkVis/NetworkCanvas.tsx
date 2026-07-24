@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { useModelStore } from '../../store/useModelStore';
-import { useInference } from '../../hooks/useInference';
+import { useInferenceStore } from '../../store/useInferenceStore';
 import { FruitNames, FruitColors, FeatureNames, FeatureMaxValues } from '../../core/fruitConfig';
 
 interface Node {
@@ -17,7 +17,7 @@ export const NetworkCanvas: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
   
   const { hiddenLayers, neurons } = useModelStore();
-  const { activations, probabilities, inputFeatures } = useInference();
+  const { activations, probabilities, inputFeatures } = useInferenceStore();
 
   useEffect(() => {
     const canvas = canvasRef.current;

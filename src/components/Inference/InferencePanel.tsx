@@ -1,19 +1,12 @@
-import React, { useEffect } from 'react';
-import { useInference } from '../../hooks/useInference';
+import React from 'react';
+import { useInferenceStore } from '../../store/useInferenceStore';
 import { useTrainingStore } from '../../store/useTrainingStore';
 import { FeatureNames, FeatureLabels, FruitNames, FruitEmojis, fruitConfig } from '../../core/fruitConfig';
 import type { FruitName } from '../../core/fruitConfig';
 
 export const InferencePanel: React.FC = () => {
   const { isTrained } = useTrainingStore();
-  const { inputFeatures, probabilities, updateFeature, setTypicalSample, setRandomSample, runInference } = useInference();
-
-  // Run initial inference when model is trained
-  useEffect(() => {
-    if (isTrained) {
-      runInference(inputFeatures);
-    }
-  }, [isTrained, runInference]);
+  const { inputFeatures, probabilities, updateFeature, setTypicalSample, setRandomSample } = useInferenceStore();
 
   const topPredictionIndex = probabilities.indexOf(Math.max(...probabilities));
   const topFruit = FruitNames[topPredictionIndex];

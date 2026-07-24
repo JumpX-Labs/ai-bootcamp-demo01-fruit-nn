@@ -24,7 +24,7 @@ export const FeatureLabels: Record<FeatureName, string> = {
   sweetness: '甜度 (1-10)',
   hardness: '硬度 (1-10)',
   smoothness: '光滑度 (1-10)',
-  shapeIndex: '形状指数 (0-1)',
+  shapeIndex: '圆度指数 (0=细长, 1=浑圆)',
   waterContent: '水分 (1-10)'
 };
 

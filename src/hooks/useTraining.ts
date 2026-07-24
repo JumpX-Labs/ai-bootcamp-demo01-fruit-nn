@@ -3,6 +3,7 @@ import * as tf from '@tensorflow/tfjs';
 import { useTrainingStore } from '../store/useTrainingStore';
 import { useDataStore } from '../store/useDataStore';
 import { useModelStore } from '../store/useModelStore';
+import { useInferenceStore } from '../store/useInferenceStore';
 import { buildModel } from '../core/modelBuilder';
 import { FruitNames, FeatureNames, FeatureMaxValues } from '../core/fruitConfig';
 
@@ -62,6 +63,10 @@ export function useTraining() {
       }
       trainStore.setInitialWeights(initialWeightsData);
 
+      // Wire the model into the store before training starts (not after) so the
+      // network graph can be refreshed epoch-by-epoch as the weights are learned.
+      trainStore.setModels(model, activationModel);
+
       // Compile model
       let optimizer;
       if (modelStore.optimizer === 'adam') optimizer = tf.train.adam(modelStore.learningRate);
@@ -88,6 +93,10 @@ export function useTraining() {
               val_loss: logs?.val_loss ?? 0,
               val_acc: logs?.val_acc ?? 0
             });
+            // Re-run inference on the current slider input with this epoch's updated
+            // weights, so the network graph visibly changes while training runs.
+            const inf = useInferenceStore.getState();
+            inf.runInference(inf.inputFeatures);
             // Yield to UI thread to keep it responsive
             return new Promise(resolve => setTimeout(resolve, 0));
           }
@@ -109,9 +118,13 @@ export function useTraining() {
       const cm = await tf.math.confusionMatrix(trueLabels as tf.Tensor1D, predLabels as tf.Tensor1D, FruitNames.length).array();
 
       trainStore.setResults(cm, trainAcc[0], testAcc[0]);
-      trainStore.setModels(model, activationModel);
       trainStore.setIsTraining(false);
       trainStore.setIsTrained(true);
+
+      // Run one inference pass immediately so the network graph and
+      // prediction panel reflect the current slider values right away.
+      const { inputFeatures, runInference } = useInferenceStore.getState();
+      runInference(inputFeatures);
 
       // Cleanup tensors
       tf.dispose([xs, ys, indices, shuffledXs, shuffledYs, xTrain, yTrain, xTest, yTest, preds, predLabels, trueLabels]);
